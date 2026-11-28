@@ -1,0 +1,927 @@
+===== 全局变量 =====
+  速 = '1'
+  关 = '0'
+  命 = 0
+  他 = '2'
+  ☁ 名 = '0'
+  点击 = 0
+  808 2024.2.1 = 0
+  列表 ☁ 成绩-hasXmCloud = ['王智涵 11021013用时111.311。极限模式   ', '王智涵 11021013失败了', '王智涵用时200.868。简单模式，命还剩4 Wang Zhihan 11021013 time: 200.868. Simple mode, 4 lives remaining', '王智涵 11021013失败了', '王智涵 11021013失败了', '王智涵 11021013失败了', '王智涵 11021013失败了', '王智涵 11021013失败了', '王智涵 11021013失败了', '王智涵 KELL用时53.756。简单模式，命还剩9   ', '王智涵 KELL失败了', '王智涵 KELL失败了']
+
+
+===== 角色: Stage =====
+  造型: 宇宙2, 星空, Galaxy, A47, Nebula
+
+  [脚本 @|;Q9%8f2x;2y5B*w,7A/]
+  当🚩被点击
+  enhance_setFramerate(?)
+
+  [脚本 @ZcsVO.^]KSovf5Ro_]O4]
+  当接收到 启动
+  下一个背景
+
+  [脚本 @UxZIf~(yA/[k(@tq(=Ul]
+  当接收到 6燃具i听哟口语哦萝莉
+  播放声音 higher 等待播完
+
+  [脚本 @XtaanpW1+QuHt2fDszD/]
+  当接收到 赢
+  停止所有声音
+
+  [脚本 @zE-g#.)D{L}X;wKn!nG-]
+  当接收到 输
+  停止所有声音
+
+  [脚本 @GOc/]^dr*4QD!!QR%,sX]
+  当🚩被点击
+  重复执行
+      music_setInstrument(?)
+      music_playNoteForBeats(?)
+      music_playNoteForBeats(?)
+      music_playNoteForBeats(?)
+
+  [脚本 @Vt+mNAO/QtlnA.Yai~$7]
+  18
+
+
+===== 角色: 角色1 =====
+  造型: 造型1
+
+  [脚本 @Ez9T;AcC-q_58faDlv{%]
+  当接收到 2网友推荐一个好么房屋转让关心他人咖啡厅
+  显示
+  重复执行
+      等待 变量[速] 秒
+      右转 7 度
+
+  [脚本 @vk-+9lM1ig^#q2x|x1v2]
+  当接收到 枇杷
+  显示
+  重复执行
+      等待 变量[速] 秒
+      右转 7 度
+
+  [脚本 @o;E!pQgJ9fe]GL^8g,[(]
+  当接收到 极限
+  将 速 设为 0.35
+  显示
+  重复执行
+      等待 变量[速] 秒
+      左转 7 度
+
+  [脚本 @RN6;+1EyS7ub_/deId(G]
+  当🚩被点击
+  隐藏
+  将 速 设为 1
+  移到 x:0 y:9
+  将大小设为 189
+
+
+===== 角色: 角色2 =====
+  造型: 造型1
+
+  [脚本 @5)r=g?jtcx6Z7_oHt.W8]
+  当🚩被点击
+  隐藏
+  移到 x:0 y:9
+  将大小设为 135
+
+  [脚本 @kjsnFS)ww/}Y@5_Xg3={]
+  当接收到 2网友推荐一个好么房屋转让关心他人咖啡厅
+  显示
+  重复执行
+      等待 变量[速] 秒
+      左转 7 度
+
+  [脚本 @Go%pc+hd[:,v1M^FVz{v]
+  当接收到 枇杷
+  显示
+  重复执行
+      等待 变量[速] 秒
+      左转 7 度
+
+  [脚本 @/Jg2(z#yBv)oz-,7?I%l]
+  当接收到 极限
+  将 速 设为 0.45
+  显示
+  重复执行
+      等待 变量[速] 秒
+      左转 7 度
+
+
+===== 角色: 角色3 =====
+  造型: 造型1
+
+  [脚本 @GwejW^1JI(o^WD#C}JQY]
+  当接收到 2网友推荐一个好么房屋转让关心他人咖啡厅
+  显示
+  重复执行
+      等待 变量[速] 秒
+      右转 7 度
+
+  [脚本 @*m]}rMDv!l5)4k-y|bC1]
+  当接收到 枇杷
+  显示
+  重复执行
+      等待 变量[速] 秒
+      右转 7 度
+
+  [脚本 @~X.qo.j1/{Jyx_~BVgm~]
+  当🚩被点击
+  隐藏
+  移到 x:0 y:9
+  将大小设为 85
+
+  [脚本 @ToV/?MO._Vr!y{TNJlZG]
+  当接收到 极限
+  将 速 设为 0.6
+  显示
+  重复执行
+      等待 变量[速] 秒
+      左转 7 度
+
+  [脚本 @R=XF3)0n=W8I*~wRt1XK]
+  当接收到 自定义
+  显示变量 速
+  将 速 设为 变量[速]
+  显示
+  重复执行
+      等待 变量[速] 秒
+      左转 7 度
+
+
+===== 角色: 终点 =====
+  造型: 终点
+
+  [脚本 @7||!|[XJBCgTQ~QD}(c?]
+  当🚩被点击
+  移到 x:-195 y:129
+  将大小设为 100
+
+
+===== 角色: 工具栏 =====
+  造型: 工具栏
+
+  [脚本 @-`iU[%w]hTzNjY(nbeUl]
+  当接收到 启动
+  重复 10 次
+      将 GHOST 特效增加 10
+
+  [脚本 @tx$pWQ`|~tgON;JaG^Q;]
+  当🚩被点击
+  looks_goforwardbackwardlayers(?)
+  将 GHOST 特效设定为 0
+  将大小设为 200
+
+  [脚本 @8PMg7^KbU}ADt#vWHFu)]
+  当接收到 6燃具i听哟口语哦萝莉
+  隐藏
+
+  [脚本 @sOL,38+!p7rUv;v?#V-Z]
+  当🚩被点击
+  显示
+  移到 x:3 y:-150
+  重复执行
+      如果 鼠标y坐标 < -35 那么 / 否则
+          等待 0.5 秒
+          重复 4 次
+              将 GHOST 特效增加 -25
+      否则:
+          等待 0.1 秒
+          重复 4 次
+              将 GHOST 特效增加 25
+
+
+===== 角色: 小圆跑酷 =====
+  造型: 小圆1, 追星人-01, 小方2, 金色飞贼, 地球自转3
+
+  [脚本 @n;kBT/N`fU@b7D4l/raI]
+  当🚩被点击
+  隐藏变量 ☁ 名
+  隐藏变量 关
+  隐藏变量 命
+  隐藏变量 速
+  text2speech_setLanguage(?)
+
+  [脚本 @:sG(~tX.M8%Z1z)IjIh%]
+  当接收到 5投入使用
+  将 关 设为 0
+  隐藏列表 ☁ 成绩
+  将 ☁ 名 设为 2
+  将 他 设为 2
+  显示变量 关
+  显示变量 ☁ 名
+  显示变量 速
+  隐藏变量 命
+  询问 请问你是要简单模式（1）、困难模式（0）、极限模式（2），还是自定义模式（3）？Do you want Easy Mode (1), Hard Mode (0), Hardcore Mode (2), or Custom Mode (3)? 并等待
+  如果 回答 = 1 那么 / 否则
+      隐藏变量 速
+      将 命 设为 9
+      显示变量 命
+      广播 广播:背景
+      计时器归零
+      广播 广播:枇杷
+  否则:
+      如果 回答 = 2 那么 / 否则
+          隐藏变量 速
+          移到 x:0 y:0
+          隐藏变量 命
+          广播 广播:背景
+          计时器归零
+          广播 广播:极限
+          重复执行
+              如果 碰到颜色 #ff00db ? 那么
+                  广播 广播:输
+                  说 游戏失败，下次再努力Fail the game, try again next time 2 秒
+                  text2speech_speakAndWait(?)
+                  text2speech_setLanguage(?)
+                  text2speech_speakAndWait(?)
+                  将 连接 连接 变量[☁ 名] 失败了 translate_getTranslate(?) 加入 ☁ 成绩
+                  询问 是否重开一局？（回 是 ，否）Is there a restart? (Back Yes , No) 并等待
+                  如果 回答 = 是 且 回答 = Yes 那么 / 否则
+                      广播 广播:6燃具i听哟口语哦萝莉
+                  否则:
+                      广播 广播:背景1
+                      停止 all
+                  如果 按下 8 键? 或 碰到 终点 ? 或 -195 - 20 < x坐标 且 x坐标 < -195 + 20 且 129 - 20 < y坐标 且 y坐标 < 129 + 20 那么
+                      说 连接 恭喜你，通关成功， 连接 用时 连接 计时器 。 3 秒
+                      text2speech_speakAndWait(?)
+                      text2speech_setLanguage(?)
+                      text2speech_speakAndWait(?)
+                      text2speech_speakAndWait(?)
+                      将 连接 变量[☁ 名] 连接 连接 用时 连接 计时器 。 连接 极限模式 连接     translate_getTranslate(?) 加入 ☁ 成绩
+                      计时器归零
+                      广播 广播:赢
+      否则:
+          如果 回答 = 0 那么 / 否则
+              隐藏变量 速
+              移到 x:0 y:0
+              隐藏变量 命
+              广播 广播:背景
+              计时器归零
+              广播 广播:2网友推荐一个好么房屋转让关心他人咖啡厅
+              重复执行
+                  如果 碰到颜色 #ff00db ? 那么
+                      广播 广播:输
+                      说 游戏失败，下次再努力Fail the game, try again next time 2 秒
+                      text2speech_speakAndWait(?)
+                      text2speech_setLanguage(?)
+                      text2speech_speakAndWait(?)
+                      将 连接 连接 变量[☁ 名] 失败了 translate_getTranslate(?) 加入 ☁ 成绩
+                      询问 是否重开一局？（回 是 ，否）Is there a restart? (Back Yes , No) 并等待
+                      如果 回答 = 是 且 回答 = Yes 那么 / 否则
+                          广播 广播:6燃具i听哟口语哦萝莉
+                      否则:
+                          广播 广播:背景1
+                          停止 all
+                  如果 按下 8 键? 或 碰到 终点 ? 或 -195 - 20 < x坐标 且 x坐标 < -195 + 20 且 129 - 20 < y坐标 且 y坐标 < 129 + 20 那么
+                      如果 变量[关] = 33 那么
+                          说 连接 恭喜你，通关成功， 连接 用时 连接 计时器 。 3 秒
+                          text2speech_speakAndWait(?)
+                          text2speech_setLanguage(?)
+                          text2speech_speakAndWait(?)
+                          text2speech_speakAndWait(?)
+                          将 连接 变量[☁ 名] 连接 连接 用时 连接 计时器 。 连接 困难模式 连接     translate_getTranslate(?) 加入 ☁ 成绩
+                          计时器归零
+                          广播 广播:赢
+                      说 恭喜你，过了一关！恭喜你，过了一关！ 2 秒
+                      将 关 增加 1
+                      将 速 增加 -0.1
+                      移到 x:0 y:0
+          否则:
+              移到 x:0 y:0
+              隐藏变量 命
+              广播 广播:背景
+              计时器归零
+              广播 广播:自定义
+              重复执行
+                  如果 碰到颜色 #ff00db ? 那么
+                      广播 广播:输
+                      说 游戏失败，下次再努力Fail the game, try again next time 2 秒
+                      text2speech_speakAndWait(?)
+                      text2speech_setLanguage(?)
+                      text2speech_speakAndWait(?)
+                      将 连接 连接 变量[☁ 名] 失败了 translate_getTranslate(?) 加入 ☁ 成绩
+                      询问 是否重开一局？（回 是 ，否）Is there a restart? (Back Yes , No) 并等待
+                      如果 回答 = 是 且 回答 = Yes 那么 / 否则
+                          广播 广播:6燃具i听哟口语哦萝莉
+                      否则:
+                          广播 广播:背景1
+                          停止 all
+                  如果 按下 8 键? 或 碰到 终点 ? 或 -195 - 20 < x坐标 且 x坐标 < -195 + 20 且 129 - 20 < y坐标 且 y坐标 < 129 + 20 那么
+                      如果 变量[关] = 3 那么
+                          说 连接 恭喜你，通关成功， 连接 用时 连接 计时器 。 3 秒
+                          text2speech_speakAndWait(?)
+                          text2speech_setLanguage(?)
+                          text2speech_speakAndWait(?)
+                          text2speech_speakAndWait(?)
+                          将 连接 变量[☁ 名] 连接 连接 用时 连接 计时器 。 连接 自定义模式 连接     translate_getTranslate(?) 加入 ☁ 成绩
+                          计时器归零
+                          广播 广播:赢
+                      说 恭喜你，过了一关！恭喜你，过了一关！ 2 秒
+                      移到 x:0 y:0
+
+  [脚本 @VX:rmG;C+{}fm4Rw5~Rq]
+  当接收到 枇杷
+  重复执行
+      如果 碰到颜色 #ff00db ? 那么
+          移到 x:0 y:0
+          将 命 增加 -1
+          如果 变量[命] = 0 那么
+              广播 广播:输
+              说 游戏失败，下次再努力Fail the game, try again next time 2 秒
+              text2speech_speakAndWait(?)
+              text2speech_setLanguage(?)
+              text2speech_speakAndWait(?)
+              将 连接 连接 变量[☁ 名] 失败了 translate_getTranslate(?) 加入 ☁ 成绩
+              询问 是否重开一局？（回 是 ，否） 并等待
+              如果 回答 = 是 那么 / 否则
+                  广播 广播:6燃具i听哟口语哦萝莉
+                  广播 广播:背景1
+              否则:
+                  停止 all
+      如果 按下 8 键? 或 碰到 终点 ? 或 -195 - 20 < x坐标 且 x坐标 < -195 + 20 且 129 - 20 < y坐标 且 y坐标 < 129 + 20 那么
+          如果 变量[关] = 6 那么
+              说 连接 恭喜你，通关成功， 连接 用时 连接 计时器 。 3 秒
+              text2speech_speakAndWait(?)
+              text2speech_setLanguage(?)
+              text2speech_speakAndWait(?)
+              text2speech_speakAndWait(?)
+              将 连接 变量[☁ 名] 连接 连接 用时 连接 计时器 。 连接 简单模式， 连接 命还剩 连接 变量[命] 连接     translate_getTranslate(?) 加入 ☁ 成绩
+              计时器归零
+              广播 广播:赢
+              停止 all
+          说 恭喜你，过了一关！Congratulations, you've passed a level! 2 秒
+          将 速 增加 -0.1
+          将 关 增加 1
+          移到 x:0 y:9
+
+  [脚本 @LwOQ#sfMpX2U?i6CbDo+]
+  当按下 q 键
+  显示变量 关
+  显示变量 命
+  显示变量 速
+
+  [脚本 @!h1pdTje1x@]he%PKx2X]
+  当按下 w 键
+  隐藏变量 关
+  隐藏变量 命
+  隐藏变量 速
+
+  [脚本 @fL?t:v#@lKK^=VHPVn@/]
+  当按下 6 键
+  换成 小方2 造型
+
+  [脚本 @7#9YEn=XqP{q9@aq7uia]
+  当🚩被点击
+  重复执行
+      如果 按下 up arrow 键? 那么
+          面向 0 方向
+          移动 7 步
+      如果 按下 down arrow 键? 那么
+          面向 180 方向
+          移动 7 步
+      如果 按下 right arrow 键? 那么
+          面向 90 方向
+          移动 7 步
+      如果 按下 left arrow 键? 那么
+          面向 -90 方向
+          移动 7 步
+      如果 按下 up arrow 键? 且 按下 right arrow 键? 那么
+          面向 45 方向
+          移动 7 步
+      如果 按下 up arrow 键? 且 按下 left arrow 键? 那么
+          面向 -45 方向
+          移动 7 步
+      如果 按下 down arrow 键? 且 按下 left arrow 键? 那么
+          面向 -135 方向
+          移动 7 步
+      如果 按下 down arrow 键? 且 按下 right arrow 键? 那么
+          面向 135 方向
+          移动 7 步
+
+  [脚本 @vpjtfBP=BE[;Bgm^oiBA]
+  当🚩被点击
+  换成 小圆1 造型
+  将大小设为 6
+
+  [脚本 @s^?Dfb.#Dj/~35y%NI|N]
+  当接收到 追星人
+  换成 追星人-01 造型
+  将大小设为 10
+
+  [脚本 @4k@pfKaG92vN^td13Rv6]
+  当接收到 merengue
+  换成 小圆1 造型
+  将大小设为 6
+
+  [脚本 @S*f-/r!HbQ=,ReC|MM1E]
+  当接收到 地球皮肤
+  换成 地球自转3 造型
+  将大小设为 4
+
+  [脚本 @.lkdU9h|,NQX=gLqv)PU]
+  当接收到 kuqiu
+  换成 金色飞贼 造型
+  将大小设为 5
+
+  [脚本 @+Iw;(Yu9[(ijo*09?`bG]
+  当接收到 fang
+  换成 小方2 造型
+  将大小设为 6
+
+
+===== 角色: 说明-太空风格 =====
+  造型: 说明-太空风格
+
+  [脚本 @_.0F$F)ix/}URxB46*W]]
+  当🚩被点击
+  将 GHOST 特效设定为 0
+  移到 front
+  移到 x:159 y:-140
+  将大小设为 20
+
+  [脚本 @@5S:V8S}L{6!96#I?8P.]
+  当🚩被点击
+  显示
+  移到 x:159 y:-140
+  重复执行
+      如果 鼠标y坐标 < -35 那么 / 否则
+          等待 0.1 秒
+          重复 4 次
+              将 GHOST 特效增加 -25
+      否则:
+          移到 front
+          等待 0.5 秒
+          重复 4 次
+              将 GHOST 特效增加 25
+
+  [脚本 @si=(:p]sNk5m|D#NzZgP]
+  当接收到 6燃具i听哟口语哦萝莉
+  隐藏
+
+  [脚本 @:=JS2K-q4t%W=5Tmf.n;]
+  当角色被点击
+  广播 广播:解说
+  text2speech_setLanguage(?)
+  text2speech_speakAndWait(?)
+  text2speech_setLanguage(?)
+  text2speech_speakAndWait(?)
+  广播 广播:解说返回
+
+  [脚本 @!aCZf0xW`u-/,t@}.,:D]
+  当接收到 启动
+  重复 10 次
+      将 GHOST 特效增加 10
+
+
+===== 角色: 火柴 =====
+  造型: 火柴1, 火柴2, 火柴3, 火柴4
+
+  [脚本 @G-gY,z^lyVWHrQ`w:|X6]
+  当🚩被点击
+  隐藏
+  将大小设为 1
+  移到 x:-55 y:18
+
+  [脚本 @O!1sxDmF-a#Rn-fiM8NY]
+  当接收到 6燃具i听哟口语哦萝莉
+  显示
+  移到 front
+  pen_setPenColorToColor(?)
+  pen_setPenSizeTo(?)
+  pen_penDown(?)
+  重复 5 次
+      移动 100 步
+      右转 144 度
+  等待 5 秒
+  pen_penUp(?)
+  pen_clear(?)
+  广播 广播:5投入使用
+
+  [脚本 @P1WHd#MG{H6AB[rXvGHN]
+  隐藏
+
+
+===== 角色: 开始游戏按钮 =====
+  造型: 按钮开, 按钮关
+
+  [脚本 @~ps[+kIcQT,z+s!+pX|o]
+  当🚩被点击
+  移到 x:25 y:-140
+  重复执行
+      如果 鼠标y坐标 < -35 那么 / 否则
+          等待 0.2 秒
+          重复 4 次
+              将 GHOST 特效增加 -25
+      否则:
+          等待 0.4 秒
+          重复 4 次
+              将 GHOST 特效增加 25
+
+  [脚本 @9-},y92klFY;kymEyWZO]
+  当接收到 启动
+  重复 10 次
+      将 GHOST 特效增加 10
+
+  [脚本 @b6e$]$ei3v,k-d%fKNdl]
+  当🚩被点击
+  将 GHOST 特效设定为 0
+  移到 front
+  移到 x:25 y:-140
+  显示
+
+  [脚本 @F8G9{_Z3uIBuKt5{3a];]
+  music_setInstrument(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+  music_playNoteForBeats(?)
+
+  [脚本 @!KCKPCIqF_OZ(otDj%Cf]
+  当角色被点击
+  广播 广播:6燃具i听哟口语哦萝莉
+
+  [脚本 @NOwv=:dSNZS3|vBmkvnx]
+  当角色被点击
+  广播 广播:2 并等待
+  下一个造型
+  广播 广播:启动
+  等待 1 秒
+  隐藏
+
+
+===== 角色: 胜利失败 =====
+  造型: 胜利, 失败
+
+  [脚本 @`)Ym{C}}fd*hukEcqR.`]
+  当接收到 5投入使用
+  隐藏
+
+  [脚本 @iRS~(AMHw!noQlWq;yeH]
+  当接收到 枇杷
+  隐藏
+
+  [脚本 @As57,+a_FW7X}4wd2oXR]
+  当🚩被点击
+  隐藏
+  移到 x:0 y:0
+
+  [脚本 @3P~+~Bu~XgI=gDM?dJM.]
+  当接收到 赢
+  换成 胜利 造型
+  显示
+
+  [脚本 @ue|i+(+/m5Gsb(4Y!38*]
+  当接收到 输
+  换成 失败 造型
+  显示
+
+
+===== 角色: 幕布 =====
+  造型: 帷幕5, 帷幕4, 帷幕3, 帷幕2, 帷幕1, 帷幕6, 帷幕7, 帷幕8, 帷幕9
+
+  [脚本 @YAyS8(mV{}6%~WyP_InT]
+  当接收到 2
+  换成 帷幕5 造型
+  移到 front
+  显示
+  重复 4 次
+      等待 0.1 秒
+      下一个造型
+
+  [脚本 @|QvL+O-F-{-sS5[vh0yY]
+  当接收到 6燃具i听哟口语哦萝莉
+  重复 4 次
+      等待 0.1 秒
+      下一个造型
+  隐藏
+
+
+===== 角色: 音量块-太空风格 =====
+  造型: 成绩查询-太空风格
+
+  [脚本 @tx1~y1;Fw9e%B3/;c)re]
+  当角色被点击
+  显示列表 ☁ 成绩
+
+  [脚本 @KzzzB8YU{0/q;Z#.Q7|t]
+  当🚩被点击
+  显示
+  将 ☁ 名 设为 0
+  将 GHOST 特效设定为 0
+  移到 front
+  移到 x:-122 y:-123
+  looks_goforwardbackwardlayers(?)
+
+  [脚本 @Y[#g3/-)Vz`^Ss0@ADP1]
+  当按下 g 键
+  隐藏列表 ☁ 成绩
+
+  [脚本 @P7=uX,}%pHXm~NDa1[={]
+  当接收到 启动
+  重复 10 次
+      将 GHOST 特效增加 10
+
+  [脚本 @1,A1?e/0JJA[[^cO^no8]
+  当🚩被点击
+  移到 x:-122 y:-123
+  重复执行
+      如果 鼠标y坐标 < -35 那么 / 否则
+          等待 0.4 秒
+          重复 4 次
+              将 GHOST 特效增加 -25
+      否则:
+          等待 0.2 秒
+          重复 4 次
+              将 GHOST 特效增加 25
+
+  [脚本 @]t@0Th1+@Vv4iK0mE)$u]
+  当接收到 6燃具i听哟口语哦萝莉
+  隐藏
+
+
+===== 角色: 角色4 =====
+  造型: 造型1, 演示文稿1, 造型2, ganes play, kun捕获, 捕获, 造型3
+
+  [脚本 @w?S|Fd(}nh=wHJ[HYz[F]
+  当🚩被点击
+  换成 捕获 造型
+  looks_goforwardbackwardlayers(?)
+  显示
+  移到 x:0 y:0
+  重复 10 次
+      等待 1 秒
+      换成 kun捕获 造型
+      等待 1 秒
+      换成 捕获 造型
+
+  [脚本 @rw-DLVMDRbr6*v~6uY9@]
+  当接收到 背景1
+  换成 捕获 造型
+  移到 front
+  显示
+  重复 10 次
+      等待 1 秒
+      换成 kun捕获 造型
+      等待 1 秒
+      换成 捕获 造型
+
+  [脚本 @81|;I*y-CU;Gpld.p8[!]
+  当接收到 背景
+  隐藏
+
+  [脚本 @u^G2w?1y}#mqRE1kJHot]
+  当接收到 解说
+  换成 ganes play 造型
+
+  [脚本 @h$/3lR./P6Nf}}SXEAV.]
+  当接收到 6燃具i听哟口语哦萝莉
+  换成 造型3 造型
+
+  [脚本 @1fGN7arFqmYW-h[03uY8]
+  当接收到 解说返回
+  换成 捕获 造型
+
+
+===== 角色: 角色5 =====
+  造型: 造型1
+
+  [脚本 @YltF475=n]5.5[L{b/5G]
+  当🚩被点击
+  移到 x:180 y:150
+  移到 front
+
+
+===== 角色: 角色6 =====
+  造型: 造型1, 小方2
+
+  [脚本 @A|Xl1hvLuL3NLdLs0HN!]
+  当🚩被点击
+  将 GHOST 特效设定为 100
+
+  [脚本 @ByJVxt%tL17aMLj#B]3A]
+  当接收到 返回
+  重复 10 次
+      将 GHOST 特效增加 10
+
+  [脚本 @vi#L%N#=M|.D9m8ptdce]
+  当接收到 皮肤
+  looks_goforwardbackwardlayers(?)
+  重复 10 次
+      将 GHOST 特效增加 -10
+
+
+===== 角色: 音量块-动物风格 =====
+  造型: 音量块-动物风格
+
+  [脚本 @6Q%B0QY~K^s*bUIYA[92]
+  当接收到 皮肤
+  重复 10 次
+      将 GHOST 特效增加 -10
+
+  [脚本 @/aXdNbElk=^=`]kV9FVf]
+  当🚩被点击
+  移到 front
+  将 GHOST 特效设定为 100
+  移到 x:-141 y:55
+
+  [脚本 @9)l+nd5UvXo(x_.5AZ9%]
+  当角色被点击
+  广播 广播:merengue
+
+  [脚本 @/:)*XQ$;+LHSq(`~IHnR]
+  当接收到 返回
+  重复 10 次
+      将 GHOST 特效增加 10
+
+
+===== 角色: 返回按钮2 =====
+  造型: 返回按下后, 返回按下前
+
+  [脚本 @s[SF8qwkI{,nP2V7Czt2]
+  当接收到 皮肤
+  重复 10 次
+      将 GHOST 特效增加 -10
+
+  [脚本 @S?*%Hha@O9dLr$7;V]%;]
+  当🚩被点击
+  移到 front
+  将 GHOST 特效设定为 100
+  移到 x:15 y:0
+
+  [脚本 @~5,$mW=XiU@_28R$AFM6]
+  当角色被点击
+  重复 10 次
+      将 GHOST 特效增加 10
+  广播 广播:返回
+
+
+===== 角色: 音量块-动物风格2 =====
+  造型: 音量块-动物风格
+
+  [脚本 @R(N0S,}M;(:w40=P#J|(]
+  当接收到 皮肤
+  重复 10 次
+      将 GHOST 特效增加 -10
+
+  [脚本 @q4/`b/@vJVw=iBsD+nAj]
+  当接收到 返回
+  重复 10 次
+      将 GHOST 特效增加 10
+
+  [脚本 @DLPyKmF-m+8WJVJfZkme]
+  当🚩被点击
+  移到 front
+  将 GHOST 特效设定为 100
+  移到 x:15 y:55
+
+  [脚本 @e/Q3G}bKAFF8G3TZ.o/g]
+  当角色被点击
+  xiaoma_xiaomaPurchase(?)
+  广播 广播:地球皮肤
+
+
+===== 角色: 音量块-太空风格2 =====
+  造型: 音量块-太空风格2
+
+  [脚本 @MJ3,_/U4}1v0vTyptPDB]
+  当接收到 启动
+  重复 10 次
+      将 GHOST 特效增加 10
+
+  [脚本 @vv/PtFVoGaD]mnd,9g|9]
+  当🚩被点击
+  显示
+  移到 x:-122 y:-156
+  重复执行
+      如果 鼠标y坐标 < -35 那么 / 否则
+          等待 0.3 秒
+          重复 4 次
+              将 GHOST 特效增加 -25
+      否则:
+          等待 0.3 秒
+          重复 4 次
+              将 GHOST 特效增加 25
+
+  [脚本 @7C5rj-Vd@k-)z!jo:8{!]
+  当🚩被点击
+  清除图形特效
+  移到 front
+  移到 x:-122 y:-156
+
+  [脚本 @yrC_es()@E}DziNkzGHW]
+  当角色被点击
+  广播 广播:皮肤
+
+  [脚本 @xKE`hlfW=R]ex{1vRV%%]
+  当接收到 6燃具i听哟口语哦萝莉
+  隐藏
+
+
+===== 角色: 角色8 =====
+  造型: 造型1
+
+  [脚本 @R97%7bXNaMvcc!7d1Go`]
+  当🚩被点击
+  隐藏
+
+  [脚本 @R*7o[]9kKz$iLz*wa(?9]
+  当接收到 6燃具i听哟口语哦萝莉
+  移到 x:0 y:0
+  显示
+  移到 front
+
+  [脚本 @3v5XKcZ%nZ6*(!={YY~q]
+  当接收到 5投入使用
+  隐藏
+  移到 back
+
+
+===== 角色: 音量块-动物风格3 =====
+  造型: 音量块-动物风格
+
+  [脚本 @C01[]?/,ghDoBoX(z%dt]
+  当接收到 皮肤
+  重复 10 次
+      将 GHOST 特效增加 -10
+
+  [脚本 @`iLIj|r]Q=g62%XS84Qh]
+  当接收到 返回
+  重复 10 次
+      将 GHOST 特效增加 10
+
+  [脚本 @xl8IC=KMRZH[Ptlr1Zio]
+  当🚩被点击
+  移到 front
+  将 GHOST 特效设定为 100
+  移到 x:185 y:55
+
+  [脚本 @9g.v8+D_;rM@D+Y6x#ZN]
+  当角色被点击
+  xiaoma_xiaomaPurchase(?)
+  广播 广播:追星人
+
+
+===== 角色: kuqiu =====
+  造型: 音量块-动物风格
+
+  [脚本 @1]4irBKQ9Cp09z,gs=zE]
+  当接收到 皮肤
+  重复 10 次
+      将 GHOST 特效增加 -10
+
+  [脚本 @UZn(oZs^[LW6a?Y2y};E]
+  当接收到 返回
+  重复 10 次
+      将 GHOST 特效增加 10
+
+  [脚本 @{KxsCN{;D{F]+;(jqrlW]
+  当🚩被点击
+  移到 front
+  将 GHOST 特效设定为 100
+  移到 x:-142 y:-7
+
+  [脚本 @X@h/=0}Y{}C9mE0I4XDa]
+  当角色被点击
+  xiaoma_xiaomaPurchase(?)
+  广播 广播:kuqiu
+
+
+===== 角色: fang =====
+  造型: 音量块-动物风格
+
+  [脚本 @]Z*3o`gzO_*bXL.v53nt]
+  当接收到 皮肤
+  重复 10 次
+      将 GHOST 特效增加 -10
+
+  [脚本 @a.P]9stjI%?lAy/R0^4Y]
+  当接收到 返回
+  重复 10 次
+      将 GHOST 特效增加 10
+
+  [脚本 @?hp78ju=7`%u3CaPO/Lv]
+  当🚩被点击
+  移到 front
+  将 GHOST 特效设定为 100
+  移到 x:177 y:-7
+
+  [脚本 @a}xv8@q/(smh/=#k5FMq]
+  当角色被点击
+  广播 广播:fang

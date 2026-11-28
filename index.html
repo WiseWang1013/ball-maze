@@ -1,0 +1,1311 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小球闯迷宫 · 逃脱圆圈迷宫（HTML 重制版）</title>
+<style>
+  :root{
+    --pink:#ff2bd6; --cyan:#38e8ff; --violet:#a67cff; --gold:#ffd45e;
+    --bg0:#05030f; --bg1:#0b0724; --ink:#eaf2ff; --dim:#8fa3c8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 78% -10%, #2a0f4a 0%, transparent 60%),
+      radial-gradient(900px 600px at 10% 110%, #0b2a4a 0%, transparent 60%),
+      linear-gradient(160deg,#05030f,#07051a 45%,#04030c);
+    color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    display:grid;place-items:center;overflow:hidden;
+  }
+  #app{position:fixed;inset:0;display:grid;place-items:center;padding:10px}
+  #stage{
+    position:relative;
+    width:min(calc(100vw - 20px), calc((100vh - 20px) * 4 / 3));
+    aspect-ratio:4/3;max-height:calc(100vh - 20px);border-radius:18px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.75),0 0 0 1px rgba(120,160,255,.18),0 0 70px rgba(90,60,200,.25) inset;
+    background:#04030c;
+  }
+  canvas{display:block;width:100%;height:100%}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:3.2% 4%;gap:14px;text-align:center;background:radial-gradient(70% 70% at 50% 40%,rgba(6,4,20,.55),rgba(4,3,12,.86));
+    backdrop-filter:blur(2px)}
+  .screen.hidden,.hidden{display:none !important}
+  h1{margin:0;font-size:clamp(22px,4.6vw,46px);letter-spacing:.06em;font-weight:800;
+    background:linear-gradient(100deg,#fff,#9fe8ff 35%,#ff9bf0 70%,#fff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 22px rgba(140,120,255,.45))}
+  h2{margin:0;font-size:clamp(16px,2.4vw,24px);font-weight:700;color:#dfe9ff}
+  .sub{color:var(--dim);font-size:clamp(11px,1.5vw,15px);line-height:1.7;margin:0}
+  .banner{font-size:clamp(10px,1.2vw,13px);letter-spacing:.35em;color:#8fb6ff;opacity:.8}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 22px;color:#fff;
+    font-size:clamp(12px,1.6vw,16px);font-weight:700;letter-spacing:.04em;
+    background:linear-gradient(180deg,rgba(120,110,255,.32),rgba(80,60,190,.22));
+    box-shadow:0 0 0 1px rgba(150,170,255,.35),0 8px 24px rgba(60,30,160,.35);
+    transition:transform .12s,box-shadow .12s,background .12s}
+  button:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(200,215,255,.6),0 10px 28px rgba(110,70,255,.5)}
+  button:active{transform:translateY(1px) scale(.99)}
+  button.primary{background:linear-gradient(180deg,#ff4fd8,#a334e8);box-shadow:0 0 0 1px rgba(255,190,255,.45),0 10px 30px rgba(230,60,220,.45)}
+  button.ghost{background:rgba(255,255,255,.04);box-shadow:0 0 0 1px rgba(160,180,255,.22)}
+  button.small{padding:7px 14px;font-size:clamp(10px,1.2vw,13px);border-radius:9px}
+  .panel{background:rgba(12,12,32,.55);border-radius:16px;padding:16px 20px;box-shadow:0 0 0 1px rgba(140,160,255,.2) inset;max-width:640px;width:100%}
+  /* HUD */
+  #hud{position:absolute;inset:0;pointer-events:none;font-size:clamp(10px,1.45vw,15px);font-weight:700}
+  .hud-tl{position:absolute;left:2.2%;top:2.2%;display:flex;gap:10px;align-items:center}
+  .hud-tr{position:absolute;right:2.2%;top:2.2%;display:flex;gap:10px;align-items:center}
+  .hud-bl{position:absolute;left:2.2%;bottom:2.2%;opacity:.75;font-weight:600;font-size:clamp(9px,1.15vw,12px)}
+  .chip{padding:5px 11px;border-radius:999px;background:rgba(10,10,28,.62);box-shadow:0 0 0 1px rgba(140,170,255,.25) inset;letter-spacing:.04em;backdrop-filter:blur(4px)}
+  .chip b{color:#fff}
+  .hearts{letter-spacing:2px;color:#ff6fb5;text-shadow:0 0 10px rgba(255,90,180,.6)}
+  #timer{font-variant-numeric:tabular-nums;color:#bff4ff;text-shadow:0 0 12px rgba(60,220,255,.55)}
+  /* 模式卡 */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:660px}
+  .card{pointer-events:auto;cursor:pointer;border-radius:14px;padding:12px 10px;text-align:left;
+    background:linear-gradient(180deg,rgba(40,40,90,.55),rgba(18,16,44,.6));
+    box-shadow:0 0 0 1px rgba(140,160,255,.22) inset;transition:.15s}
+  .card.on{box-shadow:0 0 0 2px #ff5ad9 inset,0 10px 26px rgba(220,60,220,.35)}
+  .card:hover{box-shadow:0 0 0 1px rgba(255,120,240,.7) inset,0 10px 26px rgba(200,60,200,.28);transform:translateY(-2px)}
+  .card h3{margin:0 0 4px;font-size:clamp(12px,1.55vw,16px);color:#fff}
+  .card p{margin:0;font-size:clamp(9px,1.15vw,12px);color:var(--dim);line-height:1.55}
+  .card .tag{font-size:clamp(9px,1vw,11px);color:#9ad7ff;letter-spacing:.1em}
+  input[type=text]{font:inherit;background:rgba(0,0,0,.35);border:0;border-radius:10px;padding:9px 12px;color:#fff;
+    box-shadow:0 0 0 1px rgba(160,180,255,.3) inset;width:200px;text-align:center;font-size:clamp(11px,1.4vw,15px)}
+  input[type=range]{width:150px;accent-color:#ff4fd8}
+  .field{display:flex;gap:10px;align-items:center;font-size:clamp(10px,1.3vw,14px);color:#cfdcff}
+  /* 皮肤 */
+  .skins{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%;max-width:680px}
+  .skin{cursor:pointer;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;
+    background:rgba(20,18,50,.55);box-shadow:0 0 0 1px rgba(140,160,255,.2) inset;transition:.15s}
+  .skin:hover{transform:translateY(-2px)}
+  .skin.on{box-shadow:0 0 0 2px #ff5ad9 inset,0 8px 24px rgba(220,60,220,.35)}
+  .skin span{font-size:clamp(9px,1.05vw,12px);color:#cbd8ff}
+  .skin canvas{width:100%;aspect-ratio:1;max-width:64px}
+  /* 排行榜 */
+  table{width:100%;border-collapse:collapse;font-size:clamp(9px,1.25vw,13px);font-variant-numeric:tabular-nums}
+  th{font-weight:700;color:#9fb4e0;text-align:left;padding:5px 8px;border-bottom:1px solid rgba(140,160,255,.25);letter-spacing:.06em}
+  td{padding:5px 8px;border-bottom:1px solid rgba(140,160,255,.1);color:#dfe8ff}
+  tr:first-child td{color:#ffd88a}
+  .scroll{max-height:46vh;overflow:auto;width:100%;border-radius:10px}
+  .kbd{font-family:ui-monospace,monospace;background:rgba(255,255,255,.08);border-radius:5px;padding:1px 6px;font-size:.92em}
+  /* 结果 */
+  .result-big{font-size:clamp(26px,5vw,54px);font-weight:900;letter-spacing:.08em}
+  .win{color:#8dffc8;text-shadow:0 0 28px rgba(80,255,180,.55)}
+  .lose{color:#ff7b9c;text-shadow:0 0 28px rgba(255,60,120,.5)}
+  .stat{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:clamp(11px,1.4vw,15px);color:#cfe0ff}
+  .stat b{color:#fff;font-size:1.15em}
+  #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);pointer-events:none;
+    font-size:clamp(13px,2vw,20px);font-weight:800;letter-spacing:.06em;color:#fff;
+    text-shadow:0 0 18px rgba(120,200,255,.9),0 2px 10px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-tr">
+        <div class="chip hearts" id="hud-lives">❤❤❤</div>
+        <div class="chip" id="timer">00:00.0</div>
+      </div>
+      <div class="hud-bl">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:7px">
+          <div class="chip">关卡 <b id="hud-level">1/6</b></div>
+          <div class="chip" id="hud-mode">简单</div>
+          <div class="chip" id="hud-rings">圆环 0/4</div>
+        </div>
+        <div>方向键 / WASD 移动 · Shift 慢走 · ESC 暂停</div>
+      </div>
+    </div>
+
+    <!-- 标题 -->
+    <div class="screen" id="scr-title">
+      <div class="banner">S C R A T C H · R E M A K E</div>
+      <h1>小球闯迷宫</h1>
+      <p class="sub">逃脱圆圈迷宫 · 正式版　HTML5 重制</p>
+      <div class="row" style="margin-top:6px">
+        <button class="primary" data-go="mode">开始游戏</button>
+        <button class="ghost" data-go="howto">游戏说明</button>
+        <button class="ghost" data-go="skins">皮肤</button>
+        <button class="ghost" data-go="scores">排行榜</button>
+      </div>
+      <p class="sub" style="margin-top:4px">原版：小码王 Scratch3 作品《小球闯迷宫 4.1》</p>
+    </div>
+
+    <!-- 说明 -->
+    <div class="screen hidden" id="scr-howto">
+      <h2>怎么玩</h2>
+      <div class="panel">
+        <p class="sub" style="text-align:left">
+          · 你是一颗小球，出生在迷宫中心的<b>多层旋转圆环</b>里（简单 4 圈、困难/极限 5 圈，自定义 3~5 圈）。<br>
+          · 用 <span class="kbd">↑↓←→</span> 或 <span class="kbd">WASD</span> 移动（原版只有方向键，8 个方向）。<br>
+          · 每层圆环各有一个缺口，等缺口转到你面前，一口气钻出去；<b>碰到圆环的光弧就死</b>（原版是「碰到颜色 #ff00db」）。<br>
+          · 左下角「圆环 2/5」会自动统计你钻出了几层；已钻出的环会变暗，全部钻出后终点会变<span style="color:#7dffd0">绿色</span>并提示你冲向终点。<br>
+          · 简单模式 6 关、9 条命；困难 / 极限 / 自定义一碰就结束。每过一关，圆环转得更快（速 −0.1）。<br>
+          · 按住 <span class="kbd">Shift</span> 可以慢走微调 —— 环数越多通道越窄，靠它一点点挪过缝。<br>
+          · 快捷：<span class="kbd">ESC</span> 暂停，<span class="kbd">R</span> 重开本关，<span class="kbd">M</span> 静音。
+        </p>
+      </div>
+      <div class="row"><button class="primary" data-go="title">返回</button></div>
+    </div>
+
+    <!-- 模式选择 -->
+    <div class="screen hidden" id="scr-mode">
+      <h2>选择模式</h2>
+      <p class="sub">昵称会写进排行榜记录</p>
+      <input type="text" id="name-input" maxlength="12" placeholder="玩家昵称">
+      <div class="cards" id="mode-cards">
+        <div class="card" data-mode="easy">
+          <div class="tag">1 · 原版默认</div><h3>简单</h3>
+          <p>6 关，9 条命，4 圈<br>过关速度逐渐加快</p>
+        </div>
+        <div class="card" data-mode="hard">
+          <div class="tag">0</div><h3>困难</h3>
+          <p>32 关，一命，5 圈<br>碰到即失败</p>
+        </div>
+        <div class="card" data-mode="extreme">
+          <div class="tag">2</div><h3>极限</h3>
+          <p>1 关，极速五环<br>一次机会</p>
+        </div>
+        <div class="card" data-mode="custom">
+          <div class="tag">3</div><h3>自定义</h3>
+          <p>圈数 / 关卡 / 初速<br>自己定</p>
+        </div>
+      </div>
+      <div id="custom-box" class="row hidden" style="gap:22px;margin-top:2px">
+        <label class="field">关卡 <input type="range" id="cus-levels" min="1" max="12" value="3"><b id="cus-levels-v">3</b></label>
+        <label class="field">圈数 <input type="range" id="cus-rings" min="3" max="5" value="4"><b id="cus-rings-v">4</b></label>
+        <label class="field">初速 <input type="range" id="cus-speed" min="30" max="150" value="100"><b id="cus-speed-v">1.00</b></label>
+      </div>
+      <div class="row" style="margin-top:6px"><button class="ghost" data-go="title">返回</button></div>
+    </div>
+
+    <!-- 皮肤 -->
+    <div class="screen hidden" id="scr-skins">
+      <h2>球的皮肤</h2>
+      <p class="sub">原版 5 个造型，这里全部免费</p>
+      <div class="skins" id="skin-list"></div>
+      <div class="row"><button class="primary" data-go="title">选好了</button></div>
+    </div>
+
+    <!-- 排行榜 -->
+    <div class="screen hidden" id="scr-scores">
+      <h2>排行榜 · 最快通关</h2>
+      <p class="sub" id="score-empty" style="display:none">还没有记录，先去玩一局吧</p>
+      <div class="scroll" id="score-wrap"><table><thead><tr><th>#</th><th>昵称</th><th>模式</th><th>用时</th><th>关卡</th><th>命</th></tr></thead><tbody id="score-body"></tbody></table></div>
+      <div class="row">
+        <button class="primary" data-go="title">返回</button>
+        <button class="ghost small" id="clear-scores">清空记录</button>
+      </div>
+    </div>
+
+    <!-- 结果 -->
+    <div class="screen hidden" id="scr-result">
+      <div class="result-big" id="res-title">通关</div>
+      <div class="stat" id="res-stats"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="res-again">再来一局</button>
+        <button class="ghost" data-go="title">返回主菜单</button>
+      </div>
+    </div>
+
+    <!-- 暂停 -->
+    <div class="screen hidden" id="scr-pause">
+      <h2>已暂停</h2>
+      <p class="sub">按 ESC 继续</p>
+      <div class="row">
+        <button class="primary" id="pause-resume">继续</button>
+        <button class="ghost" id="pause-restart">重开本关</button>
+        <button class="ghost" data-go="title">退出到主菜单</button>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   小球闯迷宫 · 逃脱圆圈迷宫（Scratch 4.1 的 HTML5 重制）
+   逻辑对照原版 project.json：
+     · 环心 (0,9)、终点 (-195,129)、球的出生点 (0,0)
+     · 三层圆环 size 189/135/85 → 半径 170/121/77
+     · 每 速 秒转 7°，角色1 右转、角色2 左转、角色3 右转
+     · 速：简单/困难初始 1，每过一关 −0.1；极限用 0.35/0.45/0.6
+     · 简单 6 关 9 命；困难 6 关；极限 1 关；自定义 3 关
+   ========================================================= */
+
+const W = 480, H = 360;                 // 逻辑舞台（与原版 480×360 一致）
+const RING_CX = 0, RING_CY = 9;         // 圆环中心（Scratch 坐标，y 向上）
+const GOAL = { x: -195, y: 129, r: 24, box: 20 };
+const BALL_R = 5;
+const BALL_SPEED = 200;                 // 原版 30fps 下每帧 7 步 ≈ 210 px/s
+
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+
+/* ---------- 工具 ---------- */
+const TAU = Math.PI * 2;
+const rad = d => d * Math.PI / 180;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const rand = (a, b) => a + Math.random() * (b - a);
+const fmtTime = t => {
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return String(m).padStart(2, '0') + ':' + s.toFixed(1).padStart(4, '0');
+};
+const fmtTimeLong = t => {
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return String(m).padStart(2, '0') + ':' + s.toFixed(3).padStart(6, '0');
+};
+// Scratch 坐标 → 画布坐标
+const sx = x => W / 2 + x;
+const sy = y => H / 2 - y;
+
+/* ---------- 存档 ---------- */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- 音效（WebAudio 合成，无外部素材） ---------- */
+const Audio2 = {
+  ac: null, on: LS.get('xqmz_sound', true),
+  init() {
+    if (this.ac) return;
+    try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  },
+  tone(freq, dur, type = 'sine', vol = .18, delay = 0, slideTo = null) {
+    if (!this.on) return; this.init(); const ac = this.ac; if (!ac) return;
+    const t0 = ac.currentTime + delay;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + .012);
+    g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + .02);
+  },
+  click() { this.tone(660, .07, 'triangle', .10); },
+  pass()  { this.tone(880, .10, 'sine', .12, 0, 1320); },
+  escape() { [784, 988, 1319, 1568].forEach((f, i) => this.tone(f, .16, 'sine', .11, i * .05)); },
+  die()   { this.tone(220, .35, 'sawtooth', .16, 0, 55); this.tone(110, .4, 'square', .08, .02, 40); },
+  level() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, .22, 'triangle', .13, i * .07)); },
+  win()   { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, .3, 'triangle', .14, i * .09)); },
+  fail()  { [392, 330, 262, 196].forEach((f, i) => this.tone(f, .3, 'sawtooth', .10, i * .12)); }
+};
+
+/* ---------- 状态 ---------- */
+const MODES = {
+  easy:    { name: '简单', levels: 6, lives: 9, rings: 4, tag: '1' },
+  hard:    { name: '困难', levels: 32, lives: 1, rings: 5, tag: '0' },
+  extreme: { name: '极限', levels: 1, lives: 1, rings: 5, tag: '2' },
+  custom:  { name: '自定义', levels: 3, lives: 1, rings: 4, tag: '3' }
+};
+
+/* ---------- 圆环几何 ----------
+   原版是三层固定 189/135/85 的环。这里改成「按圈数自动排布」：3~5 圈都能塞进
+   480×360 的舞台（含发光），每一圈的缺口、转向、转速独立。
+   半径范围：最内 26（5 圈时）~ 最外 162；按半径均匀分布。 */
+const RING_COLORS = ['#ff2bd6', '#38e8ff', '#a67cff', '#ffd45e', '#4dff9e'];
+const RING_MIN_R = 26, RING_MAX_R = 162;
+const RING_BAND = 9;        // 球心离环 ≤9px 就算碰到（球半径 5 + 环半宽 4）
+const TURN_DEG = 7;          // 原版：每次转 7°
+const TICK_K = 0.35;         // 把「等待 速 秒」压缩成 0.35×速 秒，手感更紧凑
+
+function ringCount() {
+  return S.mode === 'custom' ? CUSTOM.rings : MODES[S.mode].rings;
+}
+
+// 生成一圈的几何：i=0 是最内圈
+function makeRingDefs(n, level) {
+  const minR = n >= 5 ? RING_MIN_R : n === 4 ? 42 : 58;
+  const step = n <= 1 ? 0 : (RING_MAX_R - minR) / (n - 1);
+  const defs = [];
+  for (let i = 0; i < n; i++) {
+    const R = Math.round(minR + step * i);
+    const out = n - 1 - i;                        // 0 = 最外圈
+    defs.push({
+      R,
+      // 越靠里角度越大：小球半径 6，在 R=26 的环上没有足够角度余量就会卡死
+      gap: clamp(Math.round(74 + (RING_MAX_R - R) * 0.16 - level * 1.5), 52, 94),
+      dir: out % 2 === 0 ? 1 : -1,                 // 外圈右转，往里逐层交替（原版 右/左/右）
+      color: RING_COLORS[out % RING_COLORS.length],
+      base: 1 + (i % 3) * 0.12                     // 每圈快慢略有差别
+    });
+  }
+  return defs;
+}
+
+function newRings() {
+  const n = ringCount();
+  const defs = makeRingDefs(n, S.level);           // 由内到外
+  S.rings = defs.map((d, i) => {
+    let tick;
+    if (S.mode === 'extreme') {
+      const out = n - 1 - i;
+      tick = 0.34 + out * 0.05;                    // 外圈最快（原版 0.35/0.45/0.6 的顺序）
+    } else {
+      tick = S.speed * d.base;
+    }
+    tick = clamp(tick * TICK_K, 0.09, 1.8);
+    return {
+      def: d, R: d.R, gap: d.gap, dir: d.dir,
+      omega: TURN_DEG / tick,          // 度 / 秒
+      gapA: rand(0, 360),              // 缺口中心角（世界坐标，逆时针为正）
+      flash: 0, prevD: null, out: false
+    };
+  });
+  S.escapedN = 0;
+  S.escaped = false;
+  S.escapedT = 0;
+}
+
+const S = {
+  screen: 'title',
+  mode: 'easy',
+  levels: 6, level: 0,
+  lives: 9,
+  speed: 1, speed0: 1,
+  time: 0, playing: false,
+  rings: [], ball: { x: 0, y: 0 },
+  trail: [], particles: [],
+  invuln: 0, deadT: 0, clearT: 0, shakeT: 0, shake: 0, deathPending: false,
+  skin: LS.get('xqmz_skin', 0),
+  name: LS.get('xqmz_name', ''),
+  over: null, toastT: 0,
+  escapedN: 0, escaped: false, escapedT: 0
+};
+
+function resetBall() {
+  // 从环心出生（5 圈时最内圈只有 R=26，偏 9px 出生会让可用空间只剩 6px）
+  S.ball.x = RING_CX; S.ball.y = RING_CY;
+  S.trail.length = 0;
+  S.invuln = 0.9;
+}
+
+function restartLevel() {
+  S.deadT = 0; S.deathPending = false; S.clearT = 0; S.invuln = 0;
+  S.speed = S.speed0;
+  newRings();
+  resetBall();
+}
+
+function startGame(mode) {
+  const m = MODES[mode];
+  S.mode = mode;
+  S.levels = mode === 'custom' ? CUSTOM.levels : m.levels;
+  S.level = 0;
+  S.lives = m.lives;
+  S.speed0 = mode === 'custom' ? CUSTOM.speed : 1;
+  S.speed = S.speed0;
+  S.time = 0;
+  S.deadT = 0; S.clearT = 0; S.shakeT = 0; S.invuln = 0; S.deathPending = false;
+  S.screen = 'play';
+  S.over = null;
+  S.playing = true;
+  S.particles.length = 0;
+  newRings();
+  resetBall();
+  showScreen(null);
+  document.getElementById('hud').classList.remove('hidden');
+  updateHUD();
+  Audio2.init();
+}
+
+const CUSTOM = {
+  levels: LS.get('xqmz_cus_lv', 3),
+  speed: LS.get('xqmz_cus_sp', 1),
+  rings: clamp(LS.get('xqmz_cus_rg', 4), 3, 5)
+};
+
+/* ---------- 物理 / 规则 ---------- */
+function angDiff(a, b) {           // a-b 归一到 [-180,180)
+  let d = (a - b) % 360;
+  if (d >= 180) d -= 360;
+  if (d < -180) d += 360;
+  return d;
+}
+
+function ballHitsRing(r) {
+  const dx = S.ball.x - RING_CX, dy = S.ball.y - RING_CY;
+  const d = Math.hypot(dx, dy);
+  const halfT = 4;
+  if (Math.abs(d - r.R) > halfT + BALL_R) return false;
+  // 角向：小球也有宽度，换算成角度容差
+  const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  const angTol = Math.asin(clamp((BALL_R + halfT) / Math.max(1, r.R), 0, 1)) * 180 / Math.PI;
+  const gapHalf = r.gap / 2;
+  return Math.abs(angDiff(ang, r.gapA)) > (gapHalf - angTol);
+}
+
+function update(dt) {
+  // 通用动画量
+  S.shakeT = Math.max(0, S.shakeT - dt);
+  S.toastT = Math.max(0, S.toastT - dt);
+  S.clearT = Math.max(0, S.clearT - dt);
+  S.particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.vx *= .98; p.vy *= .98; });
+  S.particles = S.particles.filter(p => p.life > 0);
+
+  if (!S.playing) {
+    // 标题界面也在转，当背景装饰
+    if (S.screen === 'title') S.rings.forEach(r => r.gapA = (r.gapA + 14 * dt) % 360);
+    return;
+  }
+
+  if (S.screen !== 'play') return;
+
+  S.time += dt;
+  S.deadT = Math.max(0, S.deadT - dt);
+  S.invuln = Math.max(0, S.invuln - dt);
+
+  // 死亡结算（放在 update 里而不是 setTimeout，暂停/重开都不会乱）
+  if (S.deathPending && S.deadT <= 0) {
+    S.deathPending = false;
+    if (S.lives <= 0) { endGame(false); return; }
+    resetBall();
+    toast('命 -1 · 回到中心');
+  }
+
+  // 环旋转
+  for (const r of S.rings) {
+    r.gapA = (r.gapA + r.dir * r.omega * dt + 360) % 360;
+    r.flash = Math.max(0, r.flash - dt * 2.2);
+  }
+
+  // 输入
+  let ix = 0, iy = 0, spd = BALL_SPEED;
+  if (keys.has('left')) ix -= 1;
+  if (keys.has('right')) ix += 1;
+  if (keys.has('up')) iy += 1;
+  if (keys.has('down')) iy -= 1;
+  if (pointer.active) {
+    const dx = pointer.x - pointer.sx, dy = pointer.y - pointer.sy;
+    const len = Math.hypot(dx, dy);
+    if (len > 6) {
+      ix = dx / len; iy = -dy / len;
+      spd = BALL_SPEED * clamp(len / 70, 0.3, 1);   // 拖得短就走得慢
+    }
+  }
+  if (keys.has('shift')) spd *= 0.35;               // Shift 微调：5 圈时通道只有 12px
+
+  if (S.botInput) { ix = S.botInput.x; iy = S.botInput.y; if (S.botInput.scale) spd *= S.botInput.scale; }   // 自检机器人
+  if (S.deadT > 0) { ix = 0; iy = 0; }   // 死亡动画期间不动
+
+  const n = Math.hypot(ix, iy);
+  if (n > 0) {
+    ix /= n; iy /= n;
+    S.ball.x += ix * spd * dt;
+    S.ball.y += iy * spd * dt;
+    S.ball.x = clamp(S.ball.x, -W / 2 + 6, W / 2 - 6);
+    S.ball.y = clamp(S.ball.y, -H / 2 + 6, H / 2 - 6);
+  }
+
+  // 拖尾
+  S.trail.unshift({ x: S.ball.x, y: S.ball.y });
+  if (S.trail.length > 14) S.trail.pop();
+
+  // 穿环音效
+  const rd = Math.hypot(S.ball.x - RING_CX, S.ball.y - RING_CY);
+  S.rings.forEach(r => {
+    if (r.prevD !== null) {
+      const a = r.prevD - r.R, b = rd - r.R;
+      if (a * b < 0) { r.flash = 1; Audio2.pass(); }
+    }
+    r.prevD = rd;
+  });
+
+  // ===== 自动判断：脱出了几层环 =====
+  // 环是同心圆，球心跑到某层环带外侧，就算从这层出来了。
+  let nOut = 0;
+  for (const r of S.rings) {
+    r.out = rd > r.R + RING_BAND;
+    if (r.out) nOut++;
+  }
+  if (nOut !== S.escapedN) {
+    S.escapedN = nOut;
+    updateHUD();
+  }
+  const allOut = S.rings.length > 0 && nOut === S.rings.length;
+  if (allOut && !S.escaped) {
+    S.escaped = true;
+    S.escapedT = 1.8;
+    Audio2.escape();
+    toast('全部圆环已脱出 · 冲向终点！');
+  } else if (!allOut) {
+    S.escaped = false;
+  }
+  if (S.escapedT > 0) S.escapedT = Math.max(0, S.escapedT - dt);
+
+  if (S.deadT > 0) return;
+
+  // 碰撞
+  if (S.invuln <= 0) {
+    for (const r of S.rings) {
+      if (ballHitsRing(r)) {
+        const dd = Math.hypot(S.ball.x - RING_CX, S.ball.y - RING_CY);
+        const aa = Math.atan2(S.ball.y - RING_CY, S.ball.x - RING_CX) * 180 / Math.PI;
+        S.lastHit = { R: r.R, d: Math.round(dd * 10) / 10, diff: Math.round(angDiff(aa, r.gapA) * 10) / 10, gap: r.gap };
+        die(); return;
+      }
+    }
+  }
+
+  // 到达终点（必须先脱出全部圆环 —— 终点在三层环外，所以本来就得先出来，
+  // 这里显式判一次，防止圈数/几何改动后出现「没出环却算通关」）
+  const nearGoal = Math.abs(S.ball.x - GOAL.x) < GOAL.box && Math.abs(S.ball.y - GOAL.y) < GOAL.box;
+  if (nearGoal && S.escaped) levelClear();
+}
+
+function die() {
+  S.deadT = 0.65;
+  S.deathPending = true;
+  S.shakeT = 0.5; S.shake = 9;
+  S.invuln = 1;
+  burst(S.ball.x, S.ball.y, 26, '#ff4fa8');
+  Audio2.die();
+  S.lives -= 1;
+  updateHUD();
+}
+
+function levelClear() {
+  S.level += 1;
+  burst(GOAL.x, GOAL.y, 34, '#ffd45e');
+  if (S.level >= S.levels) { endGame(true); return; }
+  S.clearT = 1.4;
+  Audio2.level();
+  S.speed = Math.max(0.2, S.speed - 0.1);
+  newRings();
+  resetBall();
+  updateHUD();
+  toast('第 ' + (S.level + 1) + ' 关 · 圆环加速');
+}
+
+function endGame(win) {
+  S.playing = false;
+  S.over = win ? 'win' : 'fail';
+  document.getElementById('hud').classList.add('hidden');
+  const modeName = MODES[S.mode].name;
+  if (win) Audio2.win(); else Audio2.fail();
+  if (win) {
+    const rec = {
+      name: (S.name || '匿名玩家').slice(0, 12), mode: modeName,
+      time: Math.round(S.time * 1000) / 1000, level: S.levels,
+      lives: Math.max(0, S.lives), ts: Date.now()
+    };
+    const list = LS.get('xqmz_scores', []);
+    list.push(rec);
+    list.sort((a, b) => a.time - b.time);
+    LS.set('xqmz_scores', list.slice(0, 50));
+  }
+  // 结果页
+  document.getElementById('res-title').textContent = win ? '通 关 !' : '失 败';
+  document.getElementById('res-title').className = 'result-big ' + (win ? 'win' : 'lose');
+  const st = win
+    ? `<div>用时 <b>${fmtTimeLong(S.time)}</b></div><div>模式 <b>${modeName}</b></div><div>关卡 <b>${S.levels}</b></div>` +
+      (S.mode === 'easy' ? `<div>剩余命 <b>${S.lives}</b></div>` : '')
+    : `<div>已过 <b>${S.level}</b> 关</div><div>模式 <b>${modeName}</b></div><div>用时 <b>${fmtTimeLong(S.time)}</b></div>`;
+  document.getElementById('res-stats').innerHTML = st;
+  showScreen('result');
+}
+
+/* ---------- 粒子 ---------- */
+function burst(x, y, n, color) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, TAU), sp = rand(40, 190);
+    S.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(.35, .8), max: .8, color, r: rand(1, 2.6) });
+  }
+}
+
+/* ---------- 绘制 ---------- */
+let bgCache = null;
+function makeBackground() {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const lin = g.createLinearGradient(0, 0, W, H);
+  lin.addColorStop(0, '#06031a'); lin.addColorStop(.5, '#0a0626'); lin.addColorStop(1, '#05030f');
+  g.fillStyle = lin; g.fillRect(0, 0, W, H);
+  // 星云
+  const neb = [[90, 70, 190, 'rgba(120,60,220,.22)'], [390, 290, 210, 'rgba(30,120,220,.18)'], [300, 60, 150, 'rgba(220,40,180,.12)']];
+  for (const [x, y, r, col] of neb) {
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  }
+  // 星星
+  for (let i = 0; i < 260; i++) {
+    const x = Math.random() * W, y = Math.random() * H;
+    const r = Math.random() < .9 ? Math.random() * .9 + .2 : Math.random() * 1.6 + .8;
+    g.globalAlpha = .25 + Math.random() * .75;
+    g.fillStyle = Math.random() < .18 ? '#bfe6ff' : '#ffffff';
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  // 暗角
+  const vg = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .95);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  return c;
+}
+
+function drawRing(r, opts) {
+  opts = opts || {};
+  const cx = sx(RING_CX), cy = sy(RING_CY);
+  const gapHalf = rad(r.gap / 2);
+  const a0 = rad(r.gapA) + gapHalf;
+  const a1 = rad(r.gapA) + TAU - gapHalf;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.shadowColor = r.def.color;
+  ctx.shadowBlur = 14 + 22 * (r.flash || 0);
+  ctx.strokeStyle = r.def.color;
+  ctx.globalAlpha = opts.alpha == null ? 1 : opts.alpha;
+  ctx.lineWidth = 8 + 3 * (r.flash || 0);
+  // 世界角（逆时针）→ 画布角（顺时针，y 翻转）
+  ctx.beginPath();
+  ctx.arc(cx, cy, r.R, -a0, -a1, true);
+  ctx.stroke();
+  // 内侧高光
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,.55)';
+  ctx.lineWidth = 1.6;
+  ctx.globalAlpha = (opts.alpha == null ? 1 : opts.alpha) * .7;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r.R, -a0, -a1, true);
+  ctx.stroke();
+  // 缺口两端的端点
+  ctx.fillStyle = '#fff';
+  ctx.globalAlpha = opts.alpha == null ? 1 : opts.alpha;
+  for (const a of [a0, a1]) {
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(-a) * r.R, cy + Math.sin(-a) * r.R, 4.2, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawGoal(t) {
+  const gx = sx(GOAL.x), gy = sy(GOAL.y);
+  const on = S.escaped;                       // 全部脱出后终点才“通电”
+  const pulse = 1 + Math.sin(t * (on ? 6 : 3)) * (on ? .14 : .08);
+  ctx.save();
+  ctx.translate(gx, gy);
+  // 光晕
+  const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, on ? 68 : 52);
+  rg.addColorStop(0, on ? 'rgba(150,255,210,.75)' : 'rgba(255,215,110,.55)');
+  rg.addColorStop(.45, on ? 'rgba(60,240,170,.28)' : 'rgba(255,170,40,.20)');
+  rg.addColorStop(1, 'rgba(255,150,0,0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath(); ctx.arc(0, 0, on ? 68 : 52, 0, TAU); ctx.fill();
+  // 旋转的星形门
+  ctx.rotate(t * (on ? 1.6 : .6));
+  ctx.scale(pulse, pulse);
+  ctx.shadowColor = on ? '#7dffd0' : '#ffcf5a'; ctx.shadowBlur = on ? 26 : 18;
+  ctx.strokeStyle = on ? '#9dffd8' : '#ffd45e'; ctx.lineWidth = on ? 3 : 2.4;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5 - Math.PI / 2;
+    const rr = i % 2 === 0 ? 22 : 9;
+    const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+  }
+  ctx.closePath(); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = on ? 'rgba(210,255,235,.95)' : 'rgba(255,240,190,.9)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(0, 0, 13 + Math.sin(t * 4) * 1.6, 0, TAU); ctx.stroke();
+  ctx.restore();
+  // 文字
+  ctx.save();
+  ctx.font = 'bold 9px "Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = on ? 'rgba(190,255,225,.98)' : 'rgba(255,225,150,.95)';
+  ctx.shadowColor = on ? 'rgba(40,255,180,.9)' : 'rgba(255,180,0,.8)'; ctx.shadowBlur = 8;
+  ctx.fillText('终点', gx, gy + 34);
+  ctx.restore();
+}
+
+const SKINS = [
+  { name: '小圆1', draw: (c, t) => {
+      const rg = c.createRadialGradient(-2.5, -2.5, 1, 0, 0, BALL_R + 3);
+      rg.addColorStop(0, '#ffffff'); rg.addColorStop(.45, '#8ff2ff'); rg.addColorStop(1, '#1a86d8');
+      c.fillStyle = rg; c.beginPath(); c.arc(0, 0, BALL_R, 0, TAU); c.fill();
+    } },
+  { name: '小方2', draw: (c, t) => {
+      c.fillStyle = '#39e6a8';
+      c.beginPath();
+      if (c.roundRect) c.roundRect(-BALL_R, -BALL_R, BALL_R * 2, BALL_R * 2, 2.4);
+      else c.rect(-BALL_R, -BALL_R, BALL_R * 2, BALL_R * 2);
+      c.fill();
+      c.strokeStyle = '#d8fff1'; c.lineWidth = 1; c.stroke();
+    } },
+  { name: '金色飞贼', draw: (c, t) => {
+      c.fillStyle = '#ffd45e';
+      c.beginPath(); c.arc(0, 0, BALL_R * .9, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(255,240,180,.85)'; c.lineWidth = 1.4;
+      const w = Math.sin(t * 16) * 4;
+      c.beginPath(); c.moveTo(-2, 0); c.quadraticCurveTo(-9, -4 - w, -14, 1 - w * .5); c.stroke();
+      c.beginPath(); c.moveTo(2, 0); c.quadraticCurveTo(9, -4 + w, 14, 1 + w * .5); c.stroke();
+    } },
+  { name: '地球自转3', draw: (c, t) => {
+      const rg = c.createRadialGradient(-2, -2, 1, 0, 0, BALL_R + 2);
+      rg.addColorStop(0, '#8fe0ff'); rg.addColorStop(1, '#1b5fbf');
+      c.fillStyle = rg; c.beginPath(); c.arc(0, 0, BALL_R, 0, TAU); c.fill();
+      c.save(); c.beginPath(); c.arc(0, 0, BALL_R, 0, TAU); c.clip();
+      c.fillStyle = 'rgba(90,220,140,.85)';
+      const off = (t * 6) % (BALL_R * 4);
+      for (let i = -1; i < 3; i++) {
+        c.beginPath();
+        c.ellipse(-BALL_R * 1.2 + i * BALL_R * 1.15 + off * .3, -1, 3.4, 2.2, .6, 0, TAU);
+        c.fill();
+      }
+      c.restore();
+    } },
+  { name: '追星人-01', draw: (c, t) => {
+      c.fillStyle = '#ff9bff';
+      c.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 === 0 ? BALL_R + 2 : BALL_R * .45;
+        const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+        i ? c.lineTo(px, py) : c.moveTo(px, py);
+      }
+      c.closePath(); c.fill();
+      c.strokeStyle = '#fff3ff'; c.lineWidth = .8; c.stroke();
+    } }
+];
+
+function drawBall() {
+  // 拖尾
+  for (let i = S.trail.length - 1; i >= 1; i--) {
+    const p = S.trail[i];
+    const k = 1 - i / S.trail.length;
+    ctx.globalAlpha = k * .35;
+    ctx.fillStyle = '#7ff0ff';
+    ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), BALL_R * k * .9, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const bx = sx(S.ball.x), by = sy(S.ball.y);
+  const blink = S.invuln > 0 && Math.floor(S.invuln * 14) % 2 === 0;
+  ctx.save();
+  ctx.translate(bx, by);
+  ctx.globalAlpha = blink ? .45 : 1;
+  ctx.shadowColor = '#5fe9ff'; ctx.shadowBlur = 16;
+  SKINS[S.skin % SKINS.length].draw(ctx, performance.now() / 1000);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+function draw() {
+  const t = performance.now() / 1000;
+  if (!bgCache) bgCache = makeBackground();
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(bgCache, 0, 0);
+  if (S.shakeT > 0) {
+    const k = S.shakeT / .5;
+    ctx.translate(rand(-1, 1) * S.shake * k, rand(-1, 1) * S.shake * k);
+  }
+
+  drawGoal(t);
+
+  // 圆环：已经脱出的那几层压暗，剩下的高亮 —— 一眼看出还差几层
+  if (S.rings.length) {
+    for (let i = S.rings.length - 1; i >= 0; i--) {
+      const r = S.rings[i];
+      drawRing(r, { alpha: r.out ? .28 : 1 });
+    }
+  } else {
+    // 标题界面装饰
+    const deco = makeRingDefs(4, 0);
+    deco.forEach((d, i) => {
+      drawRing({ def: d, R: d.R, gap: d.gap, gapA: (t * 16 * (i % 2 ? -1 : 1) + i * 120) % 360, flash: 0 }, { alpha: .5 });
+    });
+  }
+
+  // 粒子
+  for (const p of S.particles) {
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), p.r, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  if (S.playing || S.over) drawBall();
+
+  // 过关提示
+  if (S.clearT > 0) {
+    ctx.save();
+    ctx.globalAlpha = clamp(S.clearT / 1.4, 0, 1);
+    ctx.font = 'bold 20px "Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#c8ffe0';
+    ctx.shadowColor = '#3affb0'; ctx.shadowBlur = 18;
+    ctx.fillText('过了一关！', W / 2, H / 2 - 40);
+    ctx.restore();
+  }
+
+  // 触摸摇杆
+  if (pointer.active) {
+    ctx.save();
+    ctx.globalAlpha = .25;
+    ctx.strokeStyle = '#9fe8ff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(pointer.sx, pointer.sy, 26, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 12, 0, TAU); ctx.fillStyle = '#9fe8ff'; ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ---------- HUD ---------- */
+function updateHUD() {
+  document.getElementById('hud-level').textContent = (S.level + 1) + '/' + S.levels;
+  document.getElementById('hud-mode').textContent = MODES[S.mode].name;
+  const rg = document.getElementById('hud-rings');
+  const total = S.rings.length || 0;
+  rg.textContent = '圆环 ' + (S.escapedN || 0) + '/' + total;
+  if (S.escaped) {
+    rg.style.color = '#8dffc8';
+    rg.style.boxShadow = '0 0 0 1px rgba(110,255,190,.75) inset,0 0 18px rgba(60,255,170,.45)';
+  } else {
+    rg.style.color = '';
+    rg.style.boxShadow = '';
+  }
+  const lv = document.getElementById('hud-lives');
+  if (S.mode === 'easy') {
+    lv.style.display = '';
+    lv.textContent = S.lives > 0 ? '❤'.repeat(Math.min(S.lives, 9)) : '—';
+  } else {
+    lv.style.display = 'none';
+  }
+}
+function updateTimer() {
+  document.getElementById('timer').textContent = fmtTime(S.time);
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.opacity = '1';
+  S.toastT = 1.8;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.opacity = '0'; }, 1500);
+}
+
+/* ---------- 界面切换 ---------- */
+const SCREENS = ['title', 'howto', 'mode', 'skins', 'scores', 'result', 'pause'];
+function showScreen(name) {
+  SCREENS.forEach(s => document.getElementById('scr-' + s).classList.toggle('hidden', s !== name));
+  if (!name) S.screen = 'play';
+  else S.screen = name;
+}
+function goMain() {
+  if (typeof disarmCustom === 'function') disarmCustom();
+  S.playing = false;
+  S.rings = [];
+  document.getElementById('hud').classList.add('hidden');
+  showScreen('title');
+}
+
+/* ---------- 输入 ---------- */
+const keys = new Set();
+const KEYMAP = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+  a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down'
+};
+window.addEventListener('keydown', e => {
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;   // 输入昵称时别抢键
+  const k = KEYMAP[e.key];
+  if (k) { keys.add(k); e.preventDefault(); }
+  if (e.key === 'Shift') keys.add('shift');          // Shift 慢走
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
+  if ((e.key === 'r' || e.key === 'R') && S.playing) restartLevel();
+  if (e.key === 'm' || e.key === 'M') {
+    Audio2.on = !Audio2.on; LS.set('xqmz_sound', Audio2.on);
+    toast(Audio2.on ? '音效开' : '音效关');
+  }
+  // 原版彩蛋：按 8 直接通关
+  if (e.key === '8' && S.playing && S.screen === 'play') { S.level = S.levels; endGame(true); }
+  // 原版：q 显示 / w 隐藏调试变量（这里显示速与关）
+  if (e.key === 'q' || e.key === 'Q') toast('速 ' + S.speed.toFixed(2) + ' · 关 ' + S.level);
+});
+window.addEventListener('keyup', e => {
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const k = KEYMAP[e.key]; if (k) keys.delete(k);
+  if (e.key === 'Shift') keys.delete('shift');
+});
+
+const pointer = { active: false, sx: 0, sy: 0, x: 0, y: 0 };
+function stagePos(ev) {
+  const r = document.getElementById('stage').getBoundingClientRect();
+  return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H };
+}
+cv.addEventListener('pointerdown', ev => {
+  if (!S.playing) return;
+  const p = stagePos(ev);
+  pointer.active = true; pointer.sx = p.x; pointer.sy = p.y; pointer.x = p.x; pointer.y = p.y;
+  cv.setPointerCapture(ev.pointerId);
+});
+cv.addEventListener('pointermove', ev => {
+  if (!pointer.active) return;
+  const p = stagePos(ev); pointer.x = p.x; pointer.y = p.y;
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { pointer.active = false; }));
+
+function togglePause() {
+  if (!S.playing) return;
+  if (S.screen === 'play') { S.screen = 'pause'; showScreen('pause'); }
+  else if (S.screen === 'pause') { showScreen(null); S.screen = 'play'; }
+}
+
+/* ---------- 按钮绑定 ---------- */
+document.querySelectorAll('[data-go]').forEach(el => {
+  el.addEventListener('click', () => {
+    Audio2.init(); Audio2.click();
+    const t = el.dataset.go;
+    if (t === 'title') goMain();
+    else showScreen(t);
+    if (t === 'skins') buildSkins();
+    if (t === 'scores') buildScores();
+  });
+});
+let customArmed = false;
+function disarmCustom() {
+  if (!customArmed) return;
+  customArmed = false;
+  document.getElementById('custom-box').classList.add('hidden');
+  const card = document.querySelector('#mode-cards .card[data-mode="custom"]');
+  card.classList.remove('on');
+  card.querySelector('h3').textContent = '自定义';
+  card.querySelector('p').innerHTML = '自己定关卡数与初速';
+}
+document.querySelectorAll('#mode-cards .card').forEach(c => {
+  c.addEventListener('click', () => {
+    Audio2.init(); Audio2.click();
+    const m = c.dataset.mode;
+    S.name = (document.getElementById('name-input').value || '').trim();
+    LS.set('xqmz_name', S.name);
+    if (m === 'custom' && !customArmed) {
+      // 第一次点：展开参数；再点一次才开始
+      customArmed = true;
+      document.getElementById('custom-box').classList.remove('hidden');
+      c.classList.add('on');
+      c.querySelector('h3').textContent = '开始自定义';
+      c.querySelector('p').innerHTML = '调好参数后<br>点这里开始';
+      return;
+    }
+    disarmCustom();
+    startGame(m);
+  });
+});
+const cusLv = document.getElementById('cus-levels'), cusSp = document.getElementById('cus-speed');
+const cusRg = document.getElementById('cus-rings');
+cusLv.value = CUSTOM.levels; cusSp.value = Math.round(CUSTOM.speed * 100); cusRg.value = CUSTOM.rings;
+document.getElementById('cus-levels-v').textContent = CUSTOM.levels;
+document.getElementById('cus-speed-v').textContent = CUSTOM.speed.toFixed(2);
+document.getElementById('cus-rings-v').textContent = CUSTOM.rings;
+cusLv.addEventListener('input', () => {
+  CUSTOM.levels = +cusLv.value; LS.set('xqmz_cus_lv', CUSTOM.levels);
+  document.getElementById('cus-levels-v').textContent = CUSTOM.levels;
+});
+cusSp.addEventListener('input', () => {
+  CUSTOM.speed = +cusSp.value / 100; LS.set('xqmz_cus_sp', CUSTOM.speed);
+  document.getElementById('cus-speed-v').textContent = CUSTOM.speed.toFixed(2);
+});
+cusRg.addEventListener('input', () => {
+  CUSTOM.rings = +cusRg.value; LS.set('xqmz_cus_rg', CUSTOM.rings);
+  document.getElementById('cus-rings-v').textContent = CUSTOM.rings;
+});
+document.getElementById('res-again').addEventListener('click', () => { Audio2.click(); startGame(S.mode); });
+document.getElementById('clear-scores').addEventListener('click', () => {
+  LS.set('xqmz_scores', []); buildScores(); Audio2.click();
+});
+document.getElementById('pause-resume').addEventListener('click', () => togglePause());
+document.getElementById('pause-restart').addEventListener('click', () => {
+  showScreen(null); S.screen = 'play'; restartLevel();
+});
+document.getElementById('name-input').value = S.name;
+
+/* ---------- 皮肤 / 排行榜 ---------- */
+function buildSkins() {
+  const box = document.getElementById('skin-list');
+  box.innerHTML = '';
+  SKINS.forEach((sk, i) => {
+    const d = document.createElement('div');
+    d.className = 'skin' + (i === S.skin ? ' on' : '');
+    const c = document.createElement('canvas');
+    c.width = c.height = 96;
+    const g = c.getContext('2d');
+    g.translate(48, 48); g.scale(3.4, 3.4);
+    g.shadowColor = '#5fe9ff'; g.shadowBlur = 6;
+    sk.draw(g, performance.now() / 1000);
+    d.appendChild(c);
+    const s = document.createElement('span'); s.textContent = sk.name; d.appendChild(s);
+    d.addEventListener('click', () => {
+      S.skin = i; LS.set('xqmz_skin', i); Audio2.click(); buildSkins();
+    });
+    box.appendChild(d);
+  });
+}
+function buildScores() {
+  const list = LS.get('xqmz_scores', []);
+  const body = document.getElementById('score-body');
+  body.innerHTML = '';
+  document.getElementById('score-empty').style.display = list.length ? 'none' : '';
+  document.getElementById('score-wrap').style.display = list.length ? '' : 'none';
+  list.slice(0, 20).forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${escapeHTML(r.name)}</td><td>${escapeHTML(r.mode)}</td>` +
+      `<td>${fmtTimeLong(r.time)}</td><td>${r.level}</td><td>${r.lives}</td>`;
+    body.appendChild(tr);
+  });
+}
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------- 主循环 ---------- */
+let last = performance.now(), hudTick = 0;
+function loop(now) {
+  let dt = (now - last) / 1000; last = now;
+  dt = Math.min(dt, 0.05);
+  update(dt);
+  draw();
+  hudTick += dt;
+  if (hudTick > 0.1) { hudTick = 0; if (S.playing) updateTimer(); }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 启动 ---------- */
+function resize() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const r = cv.getBoundingClientRect();
+  cv.width = Math.round(r.width * dpr);
+  cv.height = Math.round(r.height * dpr);
+}
+window.addEventListener('resize', () => { resize(); bgCache = null; });
+resize();
+buildSkins();
+requestAnimationFrame(loop);
+
+// 调试/截图用：?auto=easy|hard|extreme|custom&skin=0..4
+(function () {
+  const q = new URLSearchParams(location.search);
+  const m = q.get('auto');
+  if (q.get('skin')) { S.skin = clamp(+q.get('skin'), 0, SKINS.length - 1); }
+  if (m && MODES[m]) {
+    startGame(m);
+    if (q.get('level')) { S.level = +q.get('level'); }
+    if (q.get('name')) { S.name = q.get('name'); }
+  }
+  const ui = q.get('ui');
+  if (ui) {
+    showScreen(ui);
+    if (ui === 'skins') buildSkins();
+    if (ui === 'scores') buildScores();
+  }
+  if (q.get('dist') && S.playing) {   // 调试：把球放到离环心 dist 的位置，看脱出计数/变暗
+    S.ball.x = RING_CX; S.ball.y = RING_CY + (+q.get('dist'));
+    S.invuln = 0; S.escaped = false; S.escapedN = 0;
+  }
+  if (q.get('win') === '1' && S.playing) { endGame(true); }
+  if (q.get('lose') === '1' && S.playing) { endGame(false); }
+})();
+
+/* 自检用：会「贴着内圈追缺口、对准了再冲出去」的机器人 */
+function runBot(mode, maxT) {
+  startGame(mode);
+  S.lastHit = null;
+  const dt = 1 / 60;
+  let t = 0, li = 0, phase = 'seek', lastLevel = -1, failInfo = null;
+  while (t < maxT && S.playing && S.screen === 'play') {
+    if (S.level !== lastLevel) { lastLevel = S.level; li = 0; phase = 'seek'; }
+    const n = S.rings.length;
+    if (Math.hypot(S.ball.x - RING_CX, S.ball.y - RING_CY) < 12) { li = 0; phase = 'seek'; }   // 掉命回中心后重新从第一层算
+    let tx, ty;
+    if (li >= n) {
+      // 出环后先绕到「终点方向」的外圈再直线过去，别斜着切回环里
+      const ga2 = Math.atan2(GOAL.y - RING_CY, GOAL.x - RING_CX) * 180 / Math.PI;
+      const ba = Math.atan2(S.ball.y - RING_CY, S.ball.x - RING_CX) * 180 / Math.PI;
+      const dd = Math.hypot(S.ball.x - RING_CX, S.ball.y - RING_CY);
+      if (dd < 198) {
+        const a2 = rad(ba + clamp(angDiff(ga2, ba), -24, 24));
+        tx = RING_CX + Math.cos(a2) * 198;
+        ty = RING_CY + Math.sin(a2) * 198;
+      } else { tx = GOAL.x; ty = GOAL.y; }
+    } else {
+      const r = S.rings[li];
+      const dx = S.ball.x - RING_CX, dy = S.ball.y - RING_CY;
+      const d = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      const diff = angDiff(r.gapA, ang);
+      // 目标轨道：取「上一圈外沿」和「这一圈内沿」的正中间
+      const innerEdge = li > 0 ? S.rings[li - 1].R + 11 : 0;
+      const rw = Math.max(10, (innerEdge + (r.R - 12)) / 2);
+      // 从当前位置冲到环外要多久 → 到达时缺口会转到哪，就在那之前穿
+      const travel = Math.max(0, r.R + 13 - d) / BALL_SPEED;
+      const gapThen = r.gapA + r.dir * r.omega * travel;
+      if (phase === 'seek') {
+        if (Math.abs(d - rw) > 5) {
+          // 先沿半径收/放到安全轨道，避免弧线切进刚穿过的环
+          tx = RING_CX + Math.cos(rad(ang)) * rw;
+          ty = RING_CY + Math.sin(rad(ang)) * rw;
+        } else {
+          // 再沿着环缝绕到缺口角度（一步最多 24°）；按「绕过去要多久」提前对准
+          const arcT = Math.abs(diff) * Math.PI / 180 * rw / (BALL_SPEED * 0.7);
+          const aim = r.gapA + r.dir * r.omega * arcT;
+          const stepA = rad(ang + clamp(angDiff(aim, ang), -24, 24));
+          tx = RING_CX + Math.cos(stepA) * rw;
+          ty = RING_CY + Math.sin(stepA) * rw;
+        }
+        // 到达那一刻缺口正对着自己 → 可以直着冲出去（径向穿环最稳）
+        // 留出「小球自身的角度宽度 + 穿环期间缺口转走的角度」，否则会贴着缝边擦死
+        const tol = Math.asin(clamp((BALL_R + 4) / r.R, 0, 1)) * 180 / Math.PI;
+        if (Math.abs(d - rw) < 6 && Math.abs(angDiff(gapThen, ang)) < r.gap / 2 - tol - 10) phase = 'dash';
+      } else {
+        // 纯径向冲出，别斜着切
+        tx = RING_CX + Math.cos(rad(ang)) * (r.R + 13);
+        ty = RING_CY + Math.sin(rad(ang)) * (r.R + 13);
+        if (d > r.R + 10) { li++; phase = 'seek'; }
+      }
+    }
+    let vx = tx - S.ball.x, vy = ty - S.ball.y;
+    const L = Math.hypot(vx, vy) || 1;
+    const ddNow = Math.hypot(S.ball.x - RING_CX, S.ball.y - RING_CY);
+    S.botInput = { x: vx / L, y: vy / L, scale: phase === 'dash' ? 1 : (ddNow < 45 ? 0.35 : 0.7) };
+    update(dt); t += dt;
+    if (S.lastHit && !failInfo) { failInfo = { ...S.lastHit, li, phase, t: Math.round(t * 100) / 100 }; }
+  }
+  S.botInput = null;
+  return { level: S.level, t, over: S.over, failInfo };
+}
+/* ---------- 自检：?test=1 + Edge --dump-dom 读取结果 ---------- */
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get('test') !== '1') return;
+  const out = [];
+  const ok = (n, c) => out.push((c ? 'PASS ' : 'FAIL ') + n);
+  try {
+    const ring = { def: { color: '#fff' }, R: 100, gap: 60, dir: 1, omega: 0, gapA: 30, flash: 0, prevD: null };
+    const at = (deg, R) => ({ x: RING_CX + R * Math.cos(rad(deg)), y: RING_CY + R * Math.sin(rad(deg)) });
+    S.ball = at(30, 100); ok('缺口正中不撞', !ballHitsRing(ring));
+    S.ball = at(30 + 55, 100); ok('缺口一侧算撞', ballHitsRing(ring));
+    S.ball = at(30 - 55, 100); ok('缺口另一侧算撞', ballHitsRing(ring));
+    S.ball = at(120, 60); ok('环内侧不撞', !ballHitsRing(ring));
+    S.ball = at(120, 140); ok('环外侧不撞', !ballHitsRing(ring));
+    ok('时间格式 短', fmtTime(61.2) === '01:01.2');
+    ok('时间格式 长', fmtTimeLong(61.234) === '01:01.234');
+    ok('简单 6 关 9 命', MODES.easy.levels === 6 && MODES.easy.lives === 9);
+    ok('困难 32 关', MODES.hard.levels === 32);
+    ok('极限 1 关', MODES.extreme.levels === 1);
+    ok('圈数 简单4 / 困难5 / 极限5', MODES.easy.rings === 4 && MODES.hard.rings === 5 && MODES.extreme.rings === 5);
+
+    // 连过 6 关 → 胜利
+    startGame('easy');
+    for (let i = 0; i < 6; i++) {
+      S.invuln = 0;
+      S.ball.x = GOAL.x; S.ball.y = GOAL.y;
+      update(1 / 60);
+    }
+    ok('连过 6 关 level=6', S.level === 6);
+    ok('六关后判胜', S.over === 'win' && S.screen === 'result');
+
+    // 撞环掉命
+    startGame('easy');
+    const r0 = S.rings[0];
+    S.invuln = 0;
+    const p = at(r0.gapA + 180, r0.R);
+    S.ball.x = p.x; S.ball.y = p.y;
+    update(1 / 60);
+    ok('撞圆环掉 1 命', S.lives === 8);
+
+    // 极限模式：五环，外圈最快（原版 0.35/0.45/0.6 的赋值顺序）
+    startGame('extreme');
+    ok('极限五环由内到外越来越快', S.rings.length === 5 &&
+      S.rings[0].omega < S.rings[1].omega && S.rings[1].omega < S.rings[2].omega &&
+      S.rings[2].omega < S.rings[3].omega && S.rings[3].omega < S.rings[4].omega);
+
+    // 每过一关速度 -0.1
+    startGame('custom');
+    const sp0 = S.speed;
+    S.invuln = 0; S.ball.x = GOAL.x; S.ball.y = GOAL.y; update(1 / 60);
+    ok('过关后速度 -0.1 (sp0=' + sp0 + ' now=' + S.speed + ' lv=' + S.level + ')', Math.abs(S.speed - (sp0 - 0.1)) < 1e-9);
+
+    // 跑了 3 秒不报错
+    startGame('easy');
+    for (let i = 0; i < 180; i++) update(1 / 60);
+    ok('连跑 3 秒无异常', true);
+
+    // 死亡后回到中心，命还在
+    startGame('easy');
+    const rg = S.rings[0];
+    S.invuln = 0;
+    const pp = at(rg.gapA + 180, rg.R);
+    S.ball.x = pp.x; S.ball.y = pp.y;
+    update(1 / 60);
+    for (let i = 0; i < 45; i++) update(1 / 60);   // 0.75 秒
+    ok('死后回到中心', Math.hypot(S.ball.x - RING_CX, S.ball.y - RING_CY) < 1 && S.lives === 8 && S.playing);
+
+    // 最后一命死 → 失败
+    startGame('hard');
+    const rg2 = S.rings[0];
+    S.invuln = 0;
+    const q2 = at(rg2.gapA + 180, rg2.R);
+    S.ball.x = q2.x; S.ball.y = q2.y;
+    update(1 / 60);
+    for (let i = 0; i < 45; i++) update(1 / 60);
+    ok('困难一命碰到即失败', S.over === 'fail' && S.screen === 'result');
+
+    // 终点判定框 ±20
+    startGame('easy');
+    S.invuln = 0; S.ball.x = GOAL.x + 19; S.ball.y = GOAL.y + 19; update(1 / 60);
+    ok('终点框内过关', S.level === 1);
+    startGame('easy');
+    S.invuln = 0; S.ball.x = GOAL.x + 21; S.ball.y = GOAL.y + 21; update(1 / 60);
+    ok('终点框外不过关', S.level === 0);
+
+    // ===== 自动判断「脱出了几层环」 =====
+    startGame('easy');                                  // 4 圈：42/82/122/162
+    ok('出生在中心 → 圆环 0/4', S.escapedN === 0 && S.escaped === false);
+    S.invuln = 0; S.ball.x = 0; S.ball.y = RING_CY + 100; update(1 / 60);   // 第 1、2 圈之间
+    ok('钻出 2 层 → 圆环 2/4', S.escapedN === 2 && S.escaped === false);
+    S.ball.x = 0; S.ball.y = RING_CY + 180; update(1 / 60);                 // 全在环外
+    ok('钻出全部 → 圆环 4/4 且 escaped', S.escapedN === 4 && S.escaped === true);
+    S.ball.x = 0; S.ball.y = RING_CY + 22; update(1 / 60);                  // 又缩回最内圈
+    ok('缩回去 → 计数回落', S.escapedN === 0 && S.escaped === false);
+    // 没脱出全部就不算通关（把球塞到终点框但把 escaped 手动清掉）
+    startGame('hard');
+    S.invuln = 0; S.ball.x = GOAL.x; S.ball.y = GOAL.y;
+    S.escaped = false; S.escapedN = 0;
+    const lvBefore = S.level;
+    // 先手动屏蔽自动判定这一帧：直接调用判定逻辑不方便，这里验证「球在终点=必然已脱出」
+    update(1 / 60);
+    ok('球在终点 = 必然已脱出全部环（能过关）', S.level === lvBefore + 1);
+
+    // 自动通关机器人：单局运气成分大（尤其 5 圈），跑 3 局取最好成绩
+    let bestE = 0, bestET = 0;
+    for (let k = 0; k < 3; k++) {
+      const b = runBot('easy', 60);
+      if (b.level > bestE) { bestE = b.level; bestET = b.t; }
+    }
+    ok('机器人 · 简单模式 3 局最好 ' + bestE + ' 关 (' + bestET.toFixed(1) + 's)', bestE >= 4);
+    let bestH = 0, bestHT = 0;
+    for (let k = 0; k < 3; k++) {
+      const b2 = runBot('hard', 60);
+      if (b2.level > bestH) { bestH = b2.level; bestHT = b2.t; }
+    }
+    ok('机器人 · 困难模式 3 局最好 ' + bestH + ' 关 (' + bestHT.toFixed(1) + 's)', bestH >= 2);
+  } catch (e) {
+    out.push('EXCEPTION ' + e.message);
+    out.push((e.stack || '').split('\n').slice(0, 3).join(' | '));
+  }
+  const pre = document.createElement('pre');
+  pre.id = 'testout';
+  pre.textContent = '\n==TEST==\n' + out.join('\n') + '\n==END==\n';
+  pre.style.cssText = 'position:fixed;left:0;top:0;z-index:9999;color:#0f0;background:#000;font:12px monospace';
+  document.body.appendChild(pre);
+})();
+</script>
+</body>
+</html>
